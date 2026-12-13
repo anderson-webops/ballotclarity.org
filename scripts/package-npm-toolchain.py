@@ -49,6 +49,20 @@ def rebuild(source_path, metadata):
     return output.getvalue(), retained
 
 
+def rebuild_tar_adapter(directory):
+    source = directory / "adapters/tar"
+    files = {name: (source / name).read_bytes() for name in ("index.cjs", "package.json")}
+    version = json.loads(files["package.json"])["version"]
+    output = io.BytesIO()
+    with gzip.GzipFile(fileobj=output, mode="wb", compresslevel=6, mtime=0, filename="") as compressed:
+        with tarfile.open(fileobj=compressed, mode="w|") as archive:
+            for name, content in files.items():
+                entry = tarfile.TarInfo(f"package/{name}")
+                entry.size = len(content)
+                archive.addfile(entry, io.BytesIO(content))
+    return directory / f"vendor/npm-tar-adapter-{version}.tgz", output.getvalue()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("upstream", type=Path)
@@ -63,7 +77,10 @@ def main():
     payload, files = rebuild(args.upstream, metadata)
     archive = directory / str(archive_name)
     digest = hashlib.sha256(payload).hexdigest()
+    tar_archive, tar_payload = rebuild_tar_adapter(directory)
     if args.check:
+        if tar_archive.read_bytes() != tar_payload:
+            raise ValueError("tar adapter does not reproduce the reviewed source")
         if payload != archive.read_bytes() or files != metadata["files"] or digest != metadata["archiveSha256"]:
             raise ValueError("toolchain archive does not reproduce the reviewed upstream source")
         if hashlib.sha256((directory / "package-lock.json").read_bytes()).hexdigest() != metadata["lockSha256"]:
@@ -71,6 +88,7 @@ def main():
     else:
         archive.parent.mkdir(exist_ok=True)
         archive.write_bytes(payload)
+        tar_archive.write_bytes(tar_payload)
         metadata["archiveSha256"] = digest
         metadata["files"] = files
         if (directory / "package-lock.json").exists():

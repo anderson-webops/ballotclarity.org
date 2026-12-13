@@ -1,0 +1,9 @@
+{
+  "name": "@webops/npm-tar-adapter",
+  "version": "1.0.1",
+  "private": true,
+  "main": "index.cjs",
+  "dependencies": {
+    "tar-engine": "npm:tar@8.1.8"
+  }
+}

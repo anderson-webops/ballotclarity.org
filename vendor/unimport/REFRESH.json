@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "canonicalArchiveSha256": "4802e76c6c87d990cb804750c6181c018ad61275236b81565b831184980c627a",
+  "compilerArchive": "vendor/unimport-7.0.3-webops.3.tgz",
+  "compilerArchiveSha256": "d655ebb2ba86455120c048edeaee53d279e9e0a1f1d94768c7fd49e88eb29dcb",
+  "inputs": {
+    "scripts/check-unimport-source.py": "82e8eb6b834f1e7f4671911a9710a2c6fc13d0bdac7dfd264275ad92ce69bfe2",
+    "scripts/build-unimport-source.py": "8aa7028ac57035bc1888e1d2d1e5dc48363acd19ba119f0d6816c3d0b13f7b13",
+    "scripts/unimport-build.config.mjs": "b53877f1a270118fd44f006adfb9e89a7cf5275e4e42d7e496b72a1d019b0d19",
+    "vendor/unimport/build/package.json": "20ee9500545b3bcbefc0394f0973e1c8d1c9f532612435666e32b44a103a96c4",
+    "vendor/unimport/build/package-lock.json": "8083ab4791dacebf6bfe69f0374080ffd8c2306e594937f4123dc745b8beb7f7",
+    "vendor/unimport/runtime/package.json": "f71d0579f58b3c46f6fbf2300da3c9ea6a9405850926ea50877f1099e25903dc",
+    "vendor/unimport/runtime/package-lock.json": "3de21148d854f2a19e6c89ef6e8e263dbf0832015d277ee72d4f70499837a778"
+  }
+}

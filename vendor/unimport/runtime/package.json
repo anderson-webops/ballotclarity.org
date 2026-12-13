@@ -9,7 +9,7 @@
     "npm": ">=12.2.2 <13"
   },
   "dependencies": {
-    "unimport": "file:../../unimport-7.0.3-webops.2.tgz",
+    "unimport": "file:../../unimport-7.0.3-webops.3.tgz",
     "acorn": "8.18.0"
   },
   "allowScripts": {},

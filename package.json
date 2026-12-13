@@ -17,7 +17,7 @@
 		"back-end"
 	],
 	"scripts": {
-		"postinstall": "npm run -w front-end prepare && python3 -B scripts/check-unimport-archive.py --installed",
+	"postinstall": "npm run -w front-end prepare && python3 -B scripts/check-unimport-archive.py --installed && python3 -B scripts/package-node-pre-gyp.py --check",
 		"audit": "node scripts/security-audit.mjs",
 		"audit:raw": "npm audit --workspaces --include-workspace-root",
 		"audit:production": "npm audit --workspaces --include-workspace-root --omit=dev",
@@ -81,7 +81,7 @@
 		"check:build-toolchain": "node scripts/check-build-toolchain.mjs",
 		"check:toolchain-package": "node scripts/check-toolchain-package.mjs",
 		"check:auto-import": "python3 -B scripts/check-unimport-archive.py --installed",
-		"test:toolchain": "node --test --test-concurrency=1 scripts/test-build-toolchain.mjs scripts/test-build-toolchain-cache.mjs scripts/test-build-toolchain-seed.mjs scripts/test-npm-tool-majors.mjs scripts/test-picomatch-compat.mjs scripts/test-picomatch-install.mjs && python3 -B -m unittest discover -s scripts -p test_build_toolchain.py -v && python3 -B -m unittest discover -s scripts -p test_unimport_source.py -v",
+	"test:toolchain": "node --test --test-concurrency=1 scripts/test-build-toolchain.mjs scripts/test-build-toolchain-cache.mjs scripts/test-build-toolchain-seed.mjs scripts/test-npm-tool-majors.mjs scripts/test-picomatch-compat.mjs scripts/test-picomatch-install.mjs scripts/test-node-pre-gyp-tar.mjs && python3 -B -m unittest discover -s scripts -p test_build_toolchain.py -v && python3 -B -m unittest discover -s scripts -p test_unimport_source.py -v",
 		"lint:toolchain": "eslint --config eslint.toolchain.config.mjs \"scripts/*build-toolchain*.mjs\" scripts/check-toolchain-package.mjs scripts/test-npm-tool-majors.mjs scripts/test-picomatch-compat.mjs scripts/test-picomatch-install.mjs vendor/picomatch/repeated-output.cjs back-end/scripts/run-typescript.mjs scripts/unimport-build.config.mjs scripts/test-unimport-artifact.mjs scripts/fixtures/unimport-runtime.mjs"
 	},
 	"dependencies": {
@@ -89,6 +89,7 @@
 		"deepmerge": "file:vendor/deepmerge"
 	},
 	"devDependencies": {
+		"@mapbox/node-pre-gyp": "file:vendor/mapbox-node-pre-gyp-2.0.3-webops.1.tgz",
 		"@antfu/eslint-config": "^10.0.0",
 		"@devframes/agentic": "1.4.0",
 		"@unocss/eslint-plugin": "^66.13.0",
@@ -109,7 +110,7 @@
 		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.74.0",
 		"picomatch": "file:vendor/picomatch-4.0.7-webops.1.tgz",
-		"unimport": "file:vendor/unimport-7.0.3-webops.2.tgz",
+		"unimport": "file:vendor/unimport-7.0.3-webops.3.tgz",
 		"vite-plugin-vue-devtools": "9.0.0-rc.4"
 	},
 	"overrides": {
@@ -132,11 +133,14 @@
 		"shell-quote": "1.12.0",
 		"qs": "6.17.1",
 		"svgo": "4.1.0",
-		"tar": "7.5.23",
+		"@mapbox/node-pre-gyp": "$@mapbox/node-pre-gyp",
+		"tar": "8.1.8",
+		"cross-spawn": "7.1.1",
+		"terser": "5.51.3",
 		"valibot": "1.5.0",
 		"proxy-addr": "2.0.8",
 		"source-map-js": "1.2.2",
-		"minimatch": "11.0.9",
+		"minimatch": "11.0.13",
 		"glob": "14.0.6",
 		"eslint-plugin-import-x": "4.18.1",
 		"tinypool": "2.2.0",

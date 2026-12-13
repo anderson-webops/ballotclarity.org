@@ -36,7 +36,12 @@ import {
 
 test("the inbox permits a configured 512 MiB ceiling and rejects larger limits", async (context) => {
 	const fixture = handoffFixture();
-	const keys = new Map([[handoffKeyId(fixture.keys.publicKey), fixture.keys.publicKey]]);
+	const keys = new Map([
+		[
+			handoffKeyId(fixture.keys.publicKey),
+			fixture.keys.publicKey
+		]
+	]);
 	const directory = join(await handoffTemporary(context), "inbox");
 	const ceiling = 512 * 1024 * 1024;
 	await createHandoffInbox(directory, handoffAudience, ceiling, undefined, keys);

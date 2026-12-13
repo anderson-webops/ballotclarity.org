@@ -109,7 +109,7 @@ state and preservation boundary.
 by `PRIVATE_HANDOFF_RECEIVER_CONFIG`. Required configuration is `schemaVersion: 1`,
 `audience`, `publicKeys` (one to sixteen PEM public keys), `inboxDirectory`
 (canonical owner-only external storage) and `port` (host-selected loopback port).
-Optional `maximumBytes` accepts 32 through 256 MiB; `maximumEntries` accepts one
+Optional `maximumBytes` accepts 32 through 512 MiB (default 64 MiB); `maximumEntries` accepts one
 through 1,024. Existing directory permissions are checked, never relaxed.
 `GET /healthz` returns liveness only; it does not disclose stored content or imply
 deployment/data acceptance. This worker is not added to the default two-service

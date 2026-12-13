@@ -16,6 +16,7 @@ import {
 } from "./private-handoff-protocol.js";
 
 const applicationRoot = resolve(import.meta.dirname, "../..");
+const maximumHandoffInboxBytes = 512 * 1024 * 1024;
 
 export async function readHandoffFile(filename: string, maximumBytes: number, secret = false) {
 	const handle = await open(filename, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
@@ -102,7 +103,7 @@ export async function createHandoffInbox(
 	if (
 		!Number.isSafeInteger(maximumBytes)
 		|| maximumBytes < maximumHandoffBytes * 2
-		|| maximumBytes > 256 * 1024 * 1024
+		|| maximumBytes > maximumHandoffInboxBytes
 		|| !Number.isSafeInteger(maximumEntries)
 		|| maximumEntries < 1
 		|| maximumEntries > 1024

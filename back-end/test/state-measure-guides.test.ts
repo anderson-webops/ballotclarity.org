@@ -1192,6 +1192,7 @@ test("native binary labels survive preparation and CSV export", async () => {
 	for (const ballotOptions of [
 		{ yes: "For", no: "Against" },
 		{ yes: "Approve", no: "Reject" },
+		{ yes: "Approved", no: "Rejected" },
 		{ yes: "YES/FOR", no: "NO/AGAINST" },
 		{ yes: "For the Measure", no: "Against the Measure" },
 		{ yes: "Yes, to approve", no: "No, to reject" }
@@ -1211,14 +1212,19 @@ test("native binary labels survive preparation and CSV export", async () => {
 });
 
 test("native preparation holds unsupported choice mappings before writing output", async () => {
-	const workspace = fixture();
-	try {
-		workspace.draft.measures[0]!.ballotOptions = { yes: "A", no: "B" };
-		workspace.save();
-		await assert.rejects(() => prepareStateMeasureGuideFiles(workspace.planPath, now), /supported binary ballot options/u);
-		assert.equal(existsSync(workspace.plan.outputDirectory), false);
+	for (const ballotOptions of [
+		{ yes: "A", no: "B" },
+		{ yes: "Rejected", no: "Approved" }
+	]) {
+		const workspace = fixture();
+		try {
+			workspace.draft.measures[0]!.ballotOptions = ballotOptions;
+			workspace.save();
+			await assert.rejects(() => prepareStateMeasureGuideFiles(workspace.planPath, now), /supported binary ballot options/u);
+			assert.equal(existsSync(workspace.plan.outputDirectory), false);
+		}
+		finally { workspace.dispose(); }
 	}
-	finally { workspace.dispose(); }
 });
 
 test("standalone preparation preserves evidence and never emits a primary-replacement snapshot", async () => {

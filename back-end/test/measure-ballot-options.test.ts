@@ -14,6 +14,25 @@ test("binary ballot options preserve supported printed labels and legacy omissio
 		assert.equal(isSupportedMeasureBallotOptions(options), true);
 });
 
+test("Washington school levy choices retain both labels in root and nested measures", () => {
+	const options = { yes: "LEVY YES", no: "LEVY NO" };
+	for (const invalid of [
+		{ yes: options.no, no: options.yes },
+		{ yes: options.yes, no: "NO" },
+		{ yes: "YES", no: options.no }
+	])
+		assert.equal(isSupportedMeasureBallotOptions(invalid), false);
+	for (const nested of [false, true]) {
+		const snapshot = structuredClone(buildSeedCoverageSnapshot());
+		const measure = nested
+			? snapshot.election!.contests.flatMap(contest => contest.measures ?? [])[0]!
+			: snapshot.measures[0]!;
+		measure.ballotOptions = options;
+		assert.equal(parseCoverageSnapshot(snapshot), snapshot);
+		assert.deepEqual(measure.ballotOptions, options);
+	}
+});
+
 test("D.C. printed approval choices retain the complete pair and refuse mixed or reversed meanings", () => {
 	const options = { yes: "Yes, to approve", no: "No, to reject" };
 	assert.equal(isSupportedMeasureBallotOptions(options), true);

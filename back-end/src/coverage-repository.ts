@@ -95,6 +95,7 @@ export function isSupportedMeasureBallotOptions(value: unknown): value is Measur
 	}
 	return [
 		"YES:NO",
+		"LEVY YES:LEVY NO",
 		"YES, TO APPROVE:NO, TO REJECT",
 		"FOR:AGAINST",
 		"APPROVE:REJECT",

@@ -7,7 +7,11 @@ import { selectedNpmCli, toolchainMetadata, verifyBuildToolchain } from './build
 
 verifyBuildToolchain()
 const root = path.resolve(import.meta.dirname, '..')
-execFileSync('python3', ['-B', path.join(root, 'scripts/package-promzard.py'), '--check'], {
+execFileSync('python3', [
+  '-B',
+  path.join(root, 'scripts/package-promzard.py'),
+  '--check',
+], {
   cwd: root,
   stdio: 'inherit',
 })

@@ -24,10 +24,21 @@ test('npm initialization uses the reviewed PromZard identifier boundary', async 
   assert.equal(initializer('promzard/package.json').version, '4.0.0-webops.1')
   const template = 'module.exports = { name: package.name, value: Δ, enabled: yes }'
   assert.deepEqual(
-    await promzard.fromBuffer(template, { package: { name: 'fixture' }, Δ: 12, yes: true }),
+    await promzard.fromBuffer(template, {
+      package: { name: 'fixture' },
+      Δ: 12,
+      yes: true,
+    }),
     { name: 'fixture', value: 12, enabled: true },
   )
-  for (const name of ['', 'not valid', 'first,second', '1name', 'name=value', 'a\\nb']) {
+  for (const name of [
+    '',
+    'not valid',
+    'first,second',
+    '1name',
+    'name=value',
+    'a\\nb',
+  ]) {
     await assert.rejects(
       promzard.fromBuffer('module.exports = {}', { [name]: null }),
       /context keys must be JavaScript identifiers/,

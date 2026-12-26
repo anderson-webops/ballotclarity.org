@@ -336,7 +336,11 @@ test("createGoogleCivicClient returns structured polling, early-vote, and drop-o
 	assert.match(result.ballotContentPreviews[0]?.disclaimer ?? "", /Verify your exact ballot/i);
 });
 
-test("createGoogleCivicClient retries voterinfo with a matching election id when the initial lookup returns only normalized address data", async () => {
+test("createGoogleCivicClient retries voterinfo with a matching election id when the initial lookup returns only normalized address data", async (context) => {
+	context.mock.timers.enable({
+		apis: ["Date"],
+		now: Date.parse("2026-11-02T12:00:00Z")
+	});
 	const requestedUrls: URL[] = [];
 	const client = createGoogleCivicClient({
 		apiKey: "test-google-civic-key",

@@ -105,8 +105,17 @@ fresh delivery; this capability alone changes no deployment policy.
 machine-readable optional capability contract, including its separate writable
 state and preservation boundary.
 
-`back-end/dist/private-handoff-receiver.js` reads the owner-only JSON file named
-by `PRIVATE_HANDOFF_RECEIVER_CONFIG`. Required configuration is `schemaVersion: 1`,
+`back-end/dist/private-handoff-receiver.js` reads the absolute JSON path named
+by `PRIVATE_HANDOFF_RECEIVER_CONFIG`. The policy is a single-link regular file
+of at most 64 KiB. The existing service-owned private profile remains valid.
+On Linux, a non-root receiver can also read a root-owned 0640 policy in a
+root-owned 0750 directory. Both use the receiver's nonzero primary group.
+The directory must be canonical and external, with root-owned ancestors
+that deny group and other writes. This profile applies only to receiver
+configuration. Inbox, sender credentials and offline trust inputs keep
+their owner-only checks.
+
+Required configuration is `schemaVersion: 1`,
 `audience`, `publicKeys` (one to sixteen PEM public keys), `inboxDirectory`
 (canonical owner-only external storage) and `port` (host-selected loopback port).
 Optional `maximumBytes` accepts 32 through 512 MiB (default 64 MiB); `maximumEntries` accepts one

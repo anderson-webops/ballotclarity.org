@@ -18,6 +18,23 @@ const root = path.resolve(import.meta.dirname, '..')
 const scratch = path.join(root, '.ai-work/runs/toolchain-fixtures')
 mkdirSync(scratch, { recursive: true })
 
+test('npm initialization uses the reviewed PromZard identifier boundary', async () => {
+  const initializer = createRequire(consumer.resolve('init-package-json'))
+  const promzard = initializer('promzard')
+  assert.equal(initializer('promzard/package.json').version, '4.0.0-webops.1')
+  const template = 'module.exports = { name: package.name, value: Δ, enabled: yes }'
+  assert.deepEqual(
+    await promzard.fromBuffer(template, { package: { name: 'fixture' }, Δ: 12, yes: true }),
+    { name: 'fixture', value: 12, enabled: true },
+  )
+  for (const name of ['', 'not valid', 'first,second', '1name', 'name=value', 'a\\nb']) {
+    await assert.rejects(
+      promzard.fromBuffer('module.exports = {}', { [name]: null }),
+      /context keys must be JavaScript identifiers/,
+    )
+  }
+})
+
 test('the stock Node npm seed is compatible only with bootstrap, not application qualification', () => {
   const seedManifest = JSON.parse(readFileSync(path.join(toolchainSource, 'package.json'), 'utf8'))
   const applicationManifest = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'))

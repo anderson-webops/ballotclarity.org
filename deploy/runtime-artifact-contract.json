@@ -136,7 +136,7 @@
 		"node": "26.13.1",
 		"npmBuildOnly": "12.2.2",
 		"npmBuildProfile": "webops-locked-npm-v1",
-		"npmBuildLockSha256": "025bfd6ddf8019d4f2eaa547e5b0a73b14c792896ed695957022d8116c0f1257",
-		"npmBuildPayloadSha256": "07e82718559653fc12c639f226990a9750f1c49fb3ed90402ac64ef2e406a66b"
+		"npmBuildLockSha256": "6f5acccea17d2350154120ee8fb79fdf64a6dcc4ef5e6ec7202af9036d5a642a",
+		"npmBuildPayloadSha256": "d0ca10cc886f1c10f678b400691c419f61e71fedcb4d2b1fcf376c9bf4493a61"
 	}
 }

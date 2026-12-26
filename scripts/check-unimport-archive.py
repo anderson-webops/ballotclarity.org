@@ -25,7 +25,7 @@ canonical = SOURCE.regular_bytes(ROOT / qualification['compilerArchive'])
 SOURCE.require(hashlib.sha256(canonical).hexdigest() == qualification['compilerArchiveSha256'], 'Canonical compiler archive mismatch')
 refresh = json.loads((SOURCE.SOURCE / 'REFRESH.json').read_text())
 SOURCE.require(refresh['schemaVersion'] == 1 and refresh['canonicalArchiveSha256'] == qualification['compilerArchiveSha256'], 'Review changed canonical basis of the compiler refresh')
-SOURCE.require(refresh['compilerArchive'] == 'vendor/unimport-7.0.3-webops.3.tgz', 'Review changed compiler archive path')
+SOURCE.require(refresh['compilerArchive'] == 'vendor/unimport-7.0.3-webops.4.tgz', 'Review changed compiler archive path')
 expected_inputs = {'scripts/check-unimport-source.py', 'scripts/build-unimport-source.py', 'scripts/unimport-build.config.mjs', 'vendor/unimport/build/package.json', 'vendor/unimport/build/package-lock.json', 'vendor/unimport/runtime/package.json', 'vendor/unimport/runtime/package-lock.json'}
 SOURCE.require(set(refresh['inputs']) == expected_inputs, 'The complete refreshed source recipe is required')
 for filename, digest in refresh['inputs'].items():
@@ -57,7 +57,7 @@ SOURCE.require(files['UPSTREAM-PACKAGE.json'] == original['package.json'], 'Orig
 prepared = BUILD.maintained_source(original)
 SOURCE.require(provenance['patches'] == {name: hashlib.sha256(prepared[name]).hexdigest() for name in original if original[name] != prepared[name]}, 'Review changed compiler source patches')
 metadata = json.loads(files['package.json'])
-SOURCE.require(metadata['name'] == 'unimport' and metadata['version'] == '7.0.3+webops.3', 'Refreshed compiler package identity mismatch')
+SOURCE.require(metadata['name'] == 'unimport' and metadata['version'] == '7.0.3+webops.4', 'Refreshed compiler package identity mismatch')
 SOURCE.require(all(not value.startswith(('file:', 'link:', 'workspace:')) for value in metadata['dependencies'].values()), 'Compiler runtime requirements must remain portable')
 if arguments.installed:
     BUILD.verify_installed(payload, ROOT)

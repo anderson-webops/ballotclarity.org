@@ -110,7 +110,7 @@
 		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.74.0",
 		"picomatch": "file:vendor/picomatch-4.0.7-webops.1.tgz",
-		"unimport": "file:vendor/unimport-7.0.3-webops.3.tgz",
+		"unimport": "file:vendor/unimport-7.0.3-webops.4.tgz",
 		"vite-plugin-vue-devtools": "9.0.0-rc.4"
 	},
 	"overrides": {

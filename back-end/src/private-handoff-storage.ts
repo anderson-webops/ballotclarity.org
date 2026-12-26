@@ -1,9 +1,10 @@
 import type { KeyObject } from "node:crypto";
+import type { Stats } from "node:fs";
 import type { HandoffAuthentication, HandoffReceipt, HandoffSignedEvidence } from "./private-handoff-protocol.js";
 import { Buffer } from "node:buffer";
 import { constants } from "node:fs";
 import { lstat, mkdir, mkdtemp, open, readdir, realpath, rename, rm, unlink } from "node:fs/promises";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import process from "node:process";
 import {
 	HandoffError,
@@ -18,15 +19,11 @@ import {
 const applicationRoot = resolve(import.meta.dirname, "../..");
 const maximumHandoffInboxBytes = 512 * 1024 * 1024;
 
-export async function readHandoffFile(filename: string, maximumBytes: number, secret = false) {
+async function readBoundedFile(filename: string, maximumBytes: number, allowed?: (metadata: Stats) => boolean) {
 	const handle = await open(filename, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
 	try {
 		const before = await handle.stat();
-		if (
-			!before.isFile()
-			|| before.size > maximumBytes
-			|| (secret && ((before.mode & 0o077) !== 0 || before.uid !== process.getuid?.() || before.nlink !== 1))
-		) {
+		if (!before.isFile() || before.size > maximumBytes || (allowed && !allowed(before))) {
 			throw new Error("Handoff input must be a bounded regular file with appropriate access.");
 		}
 		const body = Buffer.alloc(before.size + 1);
@@ -52,10 +49,52 @@ export async function readHandoffFile(filename: string, maximumBytes: number, se
 	}
 }
 
-export async function privateHandoffDirectory(directory: string, create = false) {
+export function readHandoffFile(filename: string, maximumBytes: number, secret = false) {
+	return readBoundedFile(filename, maximumBytes, secret
+		? file => (file.mode & 0o077) === 0 && file.uid === process.getuid?.() && file.nlink === 1
+		: undefined);
+}
+
+function requireExternalDirectory(directory: string) {
 	const relation = relative(applicationRoot, resolve(directory));
 	if (!isAbsolute(directory) || (!relation.startsWith(`..${sep}`) && relation !== ".." && !isAbsolute(relation)))
 		throw new Error("Private handoff storage must be outside the application checkout or artifact.");
+}
+
+export async function readReceiverPolicy(filename: string) {
+	if (resolve(filename) !== filename) throw new Error("Receiver configuration must use an absolute path.");
+	const directory = dirname(filename);
+	const limit = 64 * 1024;
+	const parent = await lstat(directory);
+	if (parent.uid !== 0 || process.geteuid?.() === 0) {
+		await privateHandoffDirectory(directory);
+		return readHandoffFile(filename, limit, true);
+	}
+
+	requireExternalDirectory(directory);
+	const group = process.getegid?.();
+	if (
+		process.platform !== "linux" || !process.geteuid?.() || !group
+		|| !parent.isDirectory() || parent.gid !== group || (parent.mode & 0o7777) !== 0o750
+		|| await realpath(directory) !== directory
+	) {
+		throw new Error("Invalid managed receiver policy directory.");
+	}
+	for (let path = dirname(directory); ; path = dirname(path)) {
+		const ancestor = await lstat(path);
+		if (!ancestor.isDirectory() || ancestor.uid !== 0 || (ancestor.mode & 0o022) !== 0)
+			throw new Error("Receiver policy requires protected ancestors.");
+		if (path === dirname(path)) break;
+	}
+	return readBoundedFile(
+		filename,
+		limit,
+		file => file.uid === 0 && file.gid === group && (file.mode & 0o7777) === 0o640 && file.nlink === 1
+	);
+}
+
+export async function privateHandoffDirectory(directory: string, create = false) {
+	requireExternalDirectory(directory);
 	if (create) await mkdir(directory, { recursive: true, mode: 0o700 });
 	const canonical = await realpath(directory);
 	const metadata = await lstat(directory);

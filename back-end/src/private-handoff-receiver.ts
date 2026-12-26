@@ -3,7 +3,7 @@ import type { IncomingMessage } from "node:http";
 import { Buffer } from "node:buffer";
 import { createPublicKey } from "node:crypto";
 import { createServer } from "node:http";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
 import {
@@ -17,7 +17,7 @@ import {
 	record,
 	validAudience
 } from "./private-handoff-protocol.js";
-import { createHandoffInbox, privateHandoffDirectory, readHandoffFile } from "./private-handoff-storage.js";
+import { createHandoffInbox, readReceiverPolicy } from "./private-handoff-storage.js";
 
 async function requestBody(request: IncomingMessage) {
 	const chunks: Buffer[] = [];
@@ -125,9 +125,7 @@ export async function createHandoffReceiver(options: {
 async function main() {
 	const filename = process.env.PRIVATE_HANDOFF_RECEIVER_CONFIG;
 	if (!filename) throw new Error("PRIVATE_HANDOFF_RECEIVER_CONFIG is required; no receiver was started.");
-	if (resolve(filename) !== filename) throw new Error("Receiver configuration must use an absolute path.");
-	await privateHandoffDirectory(dirname(filename));
-	const config: unknown = JSON.parse((await readHandoffFile(filename, 64 * 1024, true)).toString("utf8"));
+	const config: unknown = JSON.parse((await readReceiverPolicy(filename)).toString("utf8"));
 	if (
 		!record(config)
 		|| Object.keys(config).some(

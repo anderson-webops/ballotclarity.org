@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { generateKeyPairSync, randomUUID, verify } from "node:crypto";
-import { mkdir, readdir, readFile, stat, symlink, writeFile } from "node:fs/promises";
+import { chmod, link, mkdir, readdir, readFile, stat, symlink, unlink, writeFile } from "node:fs/promises";
 import { request as httpRequest } from "node:http";
 import { join } from "node:path";
 import test from "node:test";
@@ -24,7 +24,7 @@ import {
 	validateHandoff
 } from "../src/private-handoff-protocol.js";
 import { createHandoffReceiver } from "../src/private-handoff-receiver.js";
-import { createHandoffInbox, readHandoffFile } from "../src/private-handoff-storage.js";
+import { createHandoffInbox, readHandoffFile, readReceiverPolicy } from "../src/private-handoff-storage.js";
 import {
 	changeHandoffFile,
 	handoffAudience,
@@ -33,6 +33,27 @@ import {
 	handoffService,
 	handoffTemporary
 } from "./helpers/private-handoff.js";
+
+test("receiver policy keeps service-owned files private and rejects aliases and oversized inputs", async (context) => {
+	const directory = await handoffTemporary(context);
+	const policy = join(directory, "receiver.json");
+	const alias = join(directory, "other.json");
+	await writeFile(policy, "{}", { mode: 0o600 });
+	assert.equal((await readReceiverPolicy(policy)).toString(), "{}");
+	await assert.rejects(readReceiverPolicy("receiver.json"));
+	await symlink(policy, alias);
+	await assert.rejects(readReceiverPolicy(alias));
+	await unlink(alias);
+	await link(policy, alias);
+	await assert.rejects(readReceiverPolicy(policy));
+	await unlink(alias);
+	await chmod(policy, 0o640);
+	await assert.rejects(readReceiverPolicy(policy));
+	await assert.rejects(readHandoffFile(policy, 1024, true));
+	await chmod(policy, 0o600);
+	await writeFile(policy, Buffer.alloc(64 * 1024 + 1));
+	await assert.rejects(readReceiverPolicy(policy));
+});
 
 test("the inbox permits a configured 512 MiB ceiling and rejects larger limits", async (context) => {
 	const fixture = handoffFixture();
